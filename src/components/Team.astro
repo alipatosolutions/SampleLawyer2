@@ -1,0 +1,287 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { lawyers } from '../data/site';
+
+const cardSocials = [
+  { name: 'LinkedIn', icon: 'liSmall' },
+  { name: 'Instagram', icon: 'igSmall' },
+  { name: 'Facebook', icon: 'fbSmall' },
+  { name: 'X (Twitter)', icon: 'twSmall' },
+];
+---
+
+<section class="section section--charcoal team" id="team" data-slider>
+  <div class="container">
+    <div class="team__head">
+      <div>
+        <p class="label" data-reveal><span class="label__num">03</span> About</p>
+        <h2 class="team__title display" data-reveal style="--i:1">Our <em>Lawyers</em></h2>
+      </div>
+      <p class="team__text lede" data-reveal style="--i:2">
+        Meet our team of dedicated legal professionals, committed to providing expert advice and tailored solutions to meet your legal needs.
+      </p>
+    </div>
+
+    <span class="rule team__rule" data-reveal="line"></span>
+
+    <ul class="team__track" data-track>
+      {lawyers.map((l, i) => (
+        <li class="team__cell" data-reveal style={`--i:${i}`}>
+          <article class="lawyer" tabindex="0">
+            <div class="lawyer__media">
+              <Image
+                src={l.image}
+                alt={`Portrait of ${l.name}`}
+                class="lawyer__img"
+                style={l.position ? `object-position:${l.position}` : undefined}
+                width={600}
+                widths={[300, 600]}
+                sizes="(max-width: 768px) 100vw, 300px"
+              />
+              <ul class="lawyer__socials">
+                {cardSocials.map((s, n) => (
+                  <li style={`--n:${n}`}>
+                    <a href="#" aria-label={`${l.name} on ${s.name}`}>
+                      <Icon name={s.icon} size={13} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="lawyer__info">
+              <span class="lawyer__index">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="lawyer__name">{l.name}</h3>
+                <p class="lawyer__role">{l.role}</p>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <div class="team__arrows" data-reveal>
+      <button class="circle-btn" type="button" data-prev aria-label="Previous lawyer">
+        <Icon name="arrowL" size={16} />
+      </button>
+      <button class="circle-btn" type="button" data-next aria-label="Next lawyer">
+        <Icon name="arrowR" size={16} />
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-next]');
+    if (!track || !prev || !next) return;
+
+    const step = () => {
+      const first = track.firstElementChild as HTMLElement | null;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return first ? first.offsetWidth + gap : track.clientWidth;
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 1;
+      // When every card fits there is nothing to scroll; keep the arrows looking as designed.
+      const overflowing = max > 0;
+      prev.disabled = overflowing && track.scrollLeft <= 0;
+      next.disabled = overflowing && track.scrollLeft >= max;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+</script>
+
+<style>
+  .team__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    align-items: end;
+    gap: 40px;
+  }
+  .team__title {
+    margin-top: 26px;
+    font-size: clamp(48px, 6vw, 88px);
+    line-height: 0.95;
+  }
+  .team__rule {
+    margin-top: 56px;
+    background: linear-gradient(90deg, var(--gold), var(--line-on-dark) 40%, var(--line-on-dark));
+  }
+
+  .team__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * 24px) / 4);
+    gap: 24px;
+    margin-top: 56px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .team__track::-webkit-scrollbar {
+    display: none;
+  }
+  .team__cell {
+    scroll-snap-align: start;
+  }
+
+  .lawyer {
+    outline-offset: 4px;
+  }
+  .lawyer__media {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--night);
+  }
+  .lawyer__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(8 14 22 / 0.7), rgb(8 14 22 / 0) 45%);
+    opacity: 0.6;
+    transition: opacity var(--t-slow) var(--ease);
+    pointer-events: none;
+  }
+  /* Corner frame drawn on hover */
+  .lawyer__media::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    z-index: 1;
+    border: 1px solid var(--gold);
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity var(--t-base) var(--ease), transform var(--t-slow) var(--ease);
+    pointer-events: none;
+  }
+  .lawyer :global(.lawyer__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.85) sepia(0.15) contrast(1.05) brightness(0.9);
+    transition: transform 1200ms var(--ease), filter var(--t-slow) var(--ease);
+  }
+  .lawyer:hover :global(.lawyer__img),
+  .lawyer:focus-within :global(.lawyer__img) {
+    transform: scale(1.05);
+    filter: grayscale(0) sepia(0.05) contrast(1.02) brightness(1);
+  }
+  .lawyer:hover .lawyer__media::after,
+  .lawyer:focus-within .lawyer__media::after {
+    opacity: 1;
+  }
+  .lawyer:hover .lawyer__media::before,
+  .lawyer:focus-within .lawyer__media::before {
+    opacity: 0.8;
+    transform: none;
+  }
+
+  .lawyer__socials {
+    position: absolute;
+    left: 28px;
+    bottom: 28px;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+  }
+  .lawyer__socials li {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease);
+    transition-delay: calc(var(--n) * 60ms);
+  }
+  .lawyer:hover .lawyer__socials li,
+  .lawyer:focus-within .lawyer__socials li {
+    opacity: 1;
+    transform: none;
+  }
+  .lawyer__socials a {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgb(244 241 234 / 0.35);
+    color: var(--text-on-dark);
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .lawyer__socials a:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--night);
+  }
+
+  .lawyer__info {
+    display: flex;
+    gap: 16px;
+    padding-top: 22px;
+  }
+  .lawyer__index {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--gold);
+  }
+  .lawyer__name {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1.1;
+    font-weight: 500;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .lawyer:hover .lawyer__name {
+    color: var(--gold);
+  }
+  .lawyer__role {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-on-dark);
+  }
+
+  .team__arrows {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 1024px) {
+    .team__track {
+      grid-auto-columns: calc((100% - 24px) / 2);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .team__head {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .team__track {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      overflow: visible;
+      gap: 44px;
+    }
+    .team__arrows {
+      display: none;
+    }
+    /* Touch devices have no hover: keep socials visible */
+    .lawyer__socials li {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

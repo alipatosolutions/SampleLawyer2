@@ -1,0 +1,225 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import teamwork from '../assets/images/teamwork.jpg';
+import { services } from '../data/site';
+---
+
+<section class="section section--ivory services" id="services">
+  <div class="container">
+    <div class="services__intro">
+      <div class="services__media">
+        <span class="services__frame" aria-hidden="true" data-reveal="fade"></span>
+        <div class="services__image-wrap" data-reveal="mask">
+          <Image
+            src={teamwork}
+            alt="Lawyers meeting with clients around a table"
+            class="services__image"
+            width={1160}
+            widths={[580, 1160]}
+            sizes="(max-width: 900px) 100vw, 560px"
+          />
+        </div>
+      </div>
+
+      <div class="services__copy">
+        <p class="label" data-reveal><span class="label__num">02</span> What We Offer</p>
+        <h2 class="title-xl services__heading" data-reveal style="--i:1">
+          We provide tailored legal solutions to meet your unique needs, ensuring your rights are protected and <em class="accent">justice is served.</em>
+        </h2>
+        <span class="rule services__rule" data-reveal="line" style="--i:2"></span>
+        <div class="services__actions" data-reveal style="--i:3">
+          <a href="#contact" class="btn">See more <span class="btn__arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+
+    <ul class="services__grid">
+      {services.map((s, i) => (
+        <li class="services__cell" data-reveal style={`--i:${i % 4}`}>
+          <article class:list={['service-card', { 'is-featured': s.featured }]}>
+          <span class="service-card__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="service-card__icon-wrap">
+            <Icon name={s.icon} size={26} class="service-card__icon" />
+          </span>
+          <h3 class="service-card__title">{s.title}</h3>
+          <ul class="service-card__list">
+            {s.items.map((item) => <li>{item}</li>)}
+          </ul>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    gap: clamp(48px, 7vw, 110px);
+    align-items: center;
+  }
+
+  .services__media {
+    position: relative;
+    padding: 0 28px 28px 0;
+  }
+  .services__frame {
+    position: absolute;
+    inset: 28px 0 0 28px;
+    border: 1px solid var(--gold);
+    opacity: 0.6;
+  }
+  .services__image-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+  .services__media :global(.services__image) {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    height: auto;
+    object-fit: cover;
+    filter: saturate(0.75) contrast(1.04);
+    transition: transform 1200ms var(--ease);
+  }
+  .services__media:hover :global(.services__image) {
+    transform: scale(1.04);
+  }
+
+  .services__heading {
+    margin-top: 28px;
+  }
+  .services__rule {
+    width: 120px;
+    margin-top: 36px;
+  }
+  .services__actions {
+    margin-top: 36px;
+  }
+
+  /* Cards */
+  .services__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(80px, 9vw, 130px);
+    border-top: 1px solid var(--line-on-light);
+    border-left: 1px solid var(--line-on-light);
+  }
+  .services__cell {
+    display: flex;
+    border-right: 1px solid var(--line-on-light);
+    border-bottom: 1px solid var(--line-on-light);
+  }
+  .service-card {
+    position: relative;
+    flex: 1;
+    padding: 40px 32px 44px;
+    background: transparent;
+    transition: background-color var(--t-base) var(--ease);
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: -1px;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-slow) var(--ease);
+  }
+  .service-card:hover {
+    background: #fbf9f4;
+  }
+  .service-card:hover::before,
+  .service-card.is-featured::before {
+    transform: scaleX(1);
+  }
+
+  .service-card__num {
+    position: absolute;
+    top: 38px;
+    right: 30px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--muted-on-light);
+    opacity: 0.6;
+  }
+  .service-card__icon-wrap {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--gold-soft);
+    color: var(--bronze);
+    transition:
+      transform var(--t-base) var(--ease),
+      border-color var(--t-base) var(--ease),
+      background-color var(--t-base) var(--ease),
+      color var(--t-base) var(--ease);
+  }
+  .service-card:hover .service-card__icon-wrap {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--night);
+  }
+  .service-card__title {
+    margin-top: 30px;
+    font-family: var(--serif);
+    font-size: 25px;
+    line-height: 1.15;
+    font-weight: 500;
+    color: var(--text-on-light);
+    transition: color var(--t-base) var(--ease);
+  }
+  .service-card:hover .service-card__title {
+    color: var(--bronze);
+  }
+  .service-card__list {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .service-card__list li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 300;
+    color: var(--muted-on-light);
+  }
+  .service-card__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 10px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  @media (max-width: 1100px) {
+    .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 900px) {
+    .services__intro {
+      grid-template-columns: 1fr;
+    }
+    .services__copy {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .services__grid { grid-template-columns: 1fr; }
+    .service-card { padding: 34px 26px 38px; }
+    .services__media { padding: 0 16px 16px 0; }
+    .services__frame { inset: 16px 0 0 16px; }
+  }
+</style>

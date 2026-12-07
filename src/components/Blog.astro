@@ -1,0 +1,178 @@
+---
+import { Image } from 'astro:assets';
+import { posts } from '../data/site';
+---
+
+<section class="section section--dark blog" id="blog">
+  <div class="container">
+    <header class="blog__head">
+      <p class="label label--center" data-reveal><span class="label__num">05</span> Latest Blog</p>
+      <h2 class="title-xl blog__heading" data-reveal style="--i:1">
+        Stay informed with our expert insights, legal updates, and practical tips to navigate the <em class="accent">complexities of the law.</em>
+      </h2>
+    </header>
+
+    <ul class="blog__grid">
+      {posts.map((p, i) => (
+        <li data-reveal style={`--i:${i % 3}`}>
+          <a href={p.href} class:list={['post', { 'is-featured': p.featured }]}>
+            <div class="post__media">
+              <Image
+                src={p.image}
+                alt=""
+                class="post__img"
+                width={800}
+                widths={[400, 800]}
+                sizes="(max-width: 768px) 100vw, 400px"
+              />
+            </div>
+            <p class="post__meta">
+              <span>{p.date}</span>
+              <span class="post__dot" aria-hidden="true"></span>
+              <span class="post__cat">{p.category}</span>
+            </p>
+            <h3 class="post__title">{p.title}</h3>
+            <span class="post__rule" aria-hidden="true"></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="blog__more" data-reveal>
+      <a href="#" class="btn btn--ghost">See more <span class="btn__arrow" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .blog__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .blog__heading {
+    max-width: 860px;
+    margin-top: 28px;
+  }
+
+  .blog__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 72px 32px;
+    margin-top: clamp(64px, 7vw, 96px);
+  }
+
+  .post {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .post__media {
+    position: relative;
+    overflow: hidden;
+    background: var(--charcoal);
+  }
+  .post__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(8 14 22 / 0.45), transparent 60%);
+    transition: opacity var(--t-slow) var(--ease);
+  }
+  .post :global(.post__img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    filter: saturate(0.7) brightness(0.88);
+    transition: transform 1200ms var(--ease), filter var(--t-slow) var(--ease);
+  }
+  .post:hover :global(.post__img),
+  .post:focus-visible :global(.post__img) {
+    transform: scale(1.05);
+    filter: saturate(0.95) brightness(1);
+  }
+  .post:hover .post__media::after {
+    opacity: 0.4;
+  }
+
+  .post__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 26px;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-on-dark);
+  }
+  .post__dot {
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+  .post__cat {
+    color: var(--gold);
+  }
+  .post__title {
+    margin-top: 16px;
+    font-family: var(--serif);
+    font-size: 27px;
+    line-height: 1.2;
+    font-weight: 500;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .post:hover .post__title {
+    color: var(--gold);
+  }
+  .post__rule {
+    display: block;
+    height: 1px;
+    margin-top: auto;
+    padding-top: 0;
+    background: var(--line-on-dark);
+    position: relative;
+    top: 24px;
+  }
+  .post__rule::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-slow) var(--ease);
+  }
+  .post:hover .post__rule::after,
+  .post.is-featured .post__rule::after {
+    transform: scaleX(1);
+  }
+
+  .blog__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 96px;
+  }
+
+  @media (max-width: 1024px) {
+    .blog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 768px) {
+    .blog__grid {
+      grid-template-columns: 1fr;
+      gap: 64px;
+    }
+    /* Mobile design shows the three latest posts */
+    .blog__grid > li:nth-child(n + 4) {
+      display: none;
+    }
+    .post__title {
+      font-size: 25px;
+    }
+  }
+</style>

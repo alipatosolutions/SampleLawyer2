@@ -1,0 +1,219 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { footerServices, site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer" id="contact">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand" data-reveal>
+        <Logo />
+        <p class="footer__tagline">{site.tagline}</p>
+        <ul class="footer__socials">
+          {site.socials.map((s) => (
+            <li>
+              <a href={s.href} aria-label={s.name}>
+                <Icon name={s.icon} size={16} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer__col" data-reveal style="--i:1">
+        <h2 class="footer__heading">Contact Us</h2>
+        <ul class="footer__contact">
+          <li>
+            <Icon name="phone" size={16} class="footer__icon" />
+            <span>
+              {site.phones.map((p) => (
+                <a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a>
+              ))}
+            </span>
+          </li>
+          <li>
+            <Icon name="mail" size={16} class="footer__icon" />
+            <span>
+              {site.emails.map((e) => (
+                <a href={`mailto:${e}`}>{e}</a>
+              ))}
+            </span>
+          </li>
+          <li>
+            <Icon name="map" size={16} class="footer__icon" />
+            <address>
+              {site.address.map((line) => (
+                <span>{line}</span>
+              ))}
+            </address>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer__col" data-reveal style="--i:2">
+        <h2 class="footer__heading">Services</h2>
+        <ul class="footer__services">
+          {footerServices.map((s) => (
+            <li><a href="#services">{s}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer__col" data-reveal style="--i:3">
+        <h2 class="footer__heading">Open hour</h2>
+        <p class="footer__hours">{site.hours}</p>
+      </div>
+    </div>
+
+    <span class="rule footer__rule" data-reveal="line"></span>
+
+    <div class="footer__bottom">
+      <p class="footer__copy">&copy; {year} yourlawyer. All rights reserved.</p>
+      <a href="#" class="footer__legal">Privacy Policy &amp; Terms of Use</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--text-on-dark);
+    padding-top: clamp(88px, 10vw, 140px);
+    border-top: 1px solid var(--line-on-dark);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .footer__tagline {
+    margin-top: 28px;
+    max-width: 360px;
+    font-size: 15px;
+    line-height: 1.8;
+    font-weight: 300;
+    color: var(--muted-on-dark);
+  }
+  .footer__socials {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .footer__socials a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line-on-dark);
+    color: var(--text-on-dark);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .footer__socials a:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--night);
+    transform: translateY(-2px);
+  }
+
+  .footer__col {
+    padding-top: 8px;
+  }
+  .footer__heading {
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .footer__contact,
+  .footer__services {
+    display: grid;
+    gap: 18px;
+    margin-top: 30px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .footer__contact li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .footer__contact span,
+  .footer__contact address {
+    display: flex;
+    flex-direction: column;
+    font-style: normal;
+  }
+  .footer__contact :global(.footer__icon) {
+    flex: none;
+    margin-top: 4px;
+    color: var(--gold);
+  }
+  .footer a {
+    transition: color var(--t-fast) var(--ease);
+  }
+  .footer__contact a:hover,
+  .footer__services a:hover,
+  .footer__legal:hover {
+    color: var(--gold);
+  }
+  .footer__services a {
+    position: relative;
+    display: inline-block;
+    transition: color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  }
+  .footer__services a:hover {
+    transform: translateX(4px);
+  }
+  .footer__hours {
+    margin-top: 30px;
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.35;
+  }
+
+  .footer__rule {
+    margin-top: clamp(72px, 8vw, 110px);
+    background: linear-gradient(90deg, var(--gold), var(--line-on-dark) 35%, var(--line-on-dark));
+  }
+  .footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 30px 40px;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: var(--muted-on-dark);
+  }
+
+  @media (max-width: 1024px) {
+    .footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+      gap: 52px;
+    }
+    .footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

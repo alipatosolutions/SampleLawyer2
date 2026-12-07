@@ -1,0 +1,44 @@
+---
+/**
+ * Renders an SVG from src/icons inline (exported from the Figma file).
+ * By default every fill/stroke colour is swapped for `currentColor`
+ * so icons can be coloured with CSS `color`. Pass `keepColor` to keep
+ * the original colours (used for decorative line art).
+ */
+interface Props {
+  name: string;
+  /** Width in px. Height is derived from the SVG's aspect ratio. */
+  size?: number;
+  class?: string;
+  keepColor?: boolean;
+  /** Accessible label. Icons without a label are hidden from screen readers. */
+  label?: string;
+}
+
+const icons = import.meta.glob<string>('../icons/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const { name, size, class: className, keepColor = false, label } = Astro.props;
+const raw = icons[`../icons/${name}.svg`];
+if (!raw) throw new Error(`Icon "${name}" not found in src/icons`);
+
+let svg = raw.replace(/<svg([^>]*)>/, (_match, attrs: string) => {
+  const w = Number(attrs.match(/width="([\d.]+)"/)?.[1] ?? 24);
+  const h = Number(attrs.match(/height="([\d.]+)"/)?.[1] ?? 24);
+  const viewBox = attrs.match(/viewBox="([^"]+)"/)?.[1] ?? `0 0 ${w} ${h}`;
+  const width = size ?? w;
+  const height = Math.round((width * h) / w * 100) / 100;
+  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
+  const cls = className ? ` class="${className}"` : '';
+  return `<svg width="${width}" height="${height}" viewBox="${viewBox}" fill="none" xmlns="http://www.w3.org/2000/svg"${cls} ${a11y}>`;
+});
+
+if (!keepColor) {
+  svg = svg.replace(/(fill|stroke)="(?!none)[^"]*"/g, '$1="currentColor"');
+}
+---
+
+<Fragment set:html={svg} />

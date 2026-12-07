@@ -1,0 +1,146 @@
+---
+/**
+ * Introductory animation overlay. Shown once per browser session, only when
+ * JS is available and the user hasn't asked for reduced motion (see the
+ * inline script in Layout.astro, which adds `html.intro`).
+ */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const letters = site.name.split('');
+---
+
+<div class="intro" aria-hidden="true">
+  <div class="intro__inner">
+    <span class="intro__mark">
+      <Icon name="logo" size={44} />
+    </span>
+    <p class="intro__word">
+      {letters.map((ch, i) => (
+        <span class="intro__char" style={`--i:${i}`}>{ch}</span>
+      ))}
+    </p>
+    <span class="intro__rule"></span>
+    <p class="intro__tag">Your Partner on the Path to Justice</p>
+  </div>
+  <span class="intro__edge"></span>
+</div>
+
+<style>
+  .intro {
+    display: none;
+  }
+  :global(html.intro) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 55%, rgb(201 154 60 / 0.08), transparent 70%),
+      var(--night);
+    color: var(--text-on-dark);
+    transition: transform 1000ms var(--ease-in-out);
+    will-change: transform;
+  }
+  :global(html.intro-out) .intro {
+    transform: translate3d(0, -100%, 0);
+  }
+
+  /* Gold hairline that rides the bottom edge of the curtain as it lifts */
+  .intro__edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
+    opacity: 0;
+    transition: opacity 300ms var(--ease);
+  }
+  :global(html.intro-out) .intro__edge {
+    opacity: 1;
+  }
+
+  .intro__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 500ms var(--ease), transform 700ms var(--ease);
+  }
+  :global(html.intro-out) .intro__inner {
+    opacity: 0;
+    transform: translate3d(0, -40px, 0);
+  }
+
+  .intro__mark {
+    color: var(--gold);
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.9);
+  }
+  .intro__word {
+    display: flex;
+    margin-top: 22px;
+    font-family: var(--serif);
+    font-size: clamp(44px, 7vw, 84px);
+    line-height: 1;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+  }
+  .intro__char {
+    display: inline-block;
+    transform: translate3d(0, 110%, 0);
+  }
+  .intro__char:nth-child(-n + 4) {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .intro__rule {
+    width: min(320px, 60vw);
+    height: 1px;
+    margin-top: 22px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+  }
+  .intro__tag {
+    margin-top: 22px;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted-on-dark);
+    opacity: 0;
+  }
+
+  /* Play sequence */
+  :global(html.intro-play) .intro__mark {
+    animation: intro-mark 900ms var(--ease) 100ms forwards;
+  }
+  :global(html.intro-play) .intro__char {
+    animation: intro-rise 900ms var(--ease) forwards;
+    animation-delay: calc(300ms + var(--i) * 55ms);
+  }
+  :global(html.intro-play) .intro__rule {
+    animation: intro-line 1000ms var(--ease) 850ms forwards;
+  }
+  :global(html.intro-play) .intro__tag {
+    animation: intro-fade 800ms var(--ease) 1150ms forwards;
+  }
+
+  @keyframes intro-mark {
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes intro-rise {
+    to { transform: none; }
+  }
+  @keyframes intro-line {
+    to { transform: scaleX(1); }
+  }
+  @keyframes intro-fade {
+    from { opacity: 0; letter-spacing: 0.5em; }
+    to { opacity: 1; letter-spacing: 0.32em; }
+  }
+</style>

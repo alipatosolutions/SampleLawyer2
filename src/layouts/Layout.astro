@@ -1,0 +1,98 @@
+---
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Intro from '../components/Intro.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'yourlawyer — Your Partner on the Path to Justice',
+  description = 'We stand by your side, providing expert legal guidance and unwavering support to protect your rights and ensure justice is served.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#080e16" />
+    <title>{title}</title>
+    <script is:inline>
+      // Runs before first paint: enables JS-only hidden states and decides
+      // whether the intro plays (once per session, never for reduced motion).
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduce && !sessionStorage.getItem('yl-intro')) root.classList.add('intro');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <Intro />
+    <slot />
+
+    <script is:inline>
+      // Intro + hero choreography. Kept inline so it never waits on a bundle.
+      (function () {
+        var root = document.documentElement;
+        var ready = function () { root.classList.add('ready'); };
+        if (!root.classList.contains('intro')) {
+          requestAnimationFrame(function () { requestAnimationFrame(ready); });
+          return;
+        }
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(function () { root.classList.add('intro-play'); });
+        setTimeout(function () { root.classList.add('intro-out'); }, 2300);
+        setTimeout(ready, 2650);
+        setTimeout(function () {
+          root.classList.remove('intro', 'intro-play', 'intro-out');
+          document.body.style.overflow = '';
+          try { sessionStorage.setItem('yl-intro', '1'); } catch (e) {}
+        }, 3400);
+      })();
+    </script>
+
+    <script>
+      // Scroll reveals
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // Header background on scroll
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 24);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    </script>
+  </body>
+</html>

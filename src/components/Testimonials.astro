@@ -1,0 +1,198 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { testimonials } from '../data/site';
+---
+
+<section class="section section--ivory testimonials" id="testimonials">
+  <div class="container testimonials__grid">
+    <div class="testimonials__intro">
+      <p class="label" data-reveal><span class="label__num">04</span> Client Testimonials</p>
+      <h2 class="title-xl testimonials__heading" data-reveal style="--i:1">
+        Hear from our clients about their <em class="accent">experiences.</em>
+      </h2>
+      <span class="rule testimonials__rule" data-reveal="line" style="--i:2"></span>
+    </div>
+
+    <div class="testimonials__slides" data-testimonials aria-roledescription="carousel" aria-label="Client testimonials">
+      {testimonials.map((t, i) => (
+        <figure
+          class="testimonial"
+          data-slide
+          hidden={i !== 0}
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${testimonials.length}`}
+        >
+          <div class="testimonial__media" data-reveal="mask">
+            <Image
+              src={t.image}
+              alt={`Portrait of ${t.name}`}
+              class="testimonial__img"
+              width={760}
+              widths={[380, 760]}
+              sizes="(max-width: 768px) 100vw, 380px"
+            />
+          </div>
+          <div class="testimonial__body" data-reveal style="--i:2">
+            <span class="testimonial__mark" aria-hidden="true">&ldquo;</span>
+            <blockquote class="testimonial__quote">{t.quote}</blockquote>
+            <figcaption>
+              <span class="testimonial__rule" aria-hidden="true"></span>
+              <span>
+                <span class="testimonial__name">{t.name}</span>
+                <span class="testimonial__role">{t.role}</span>
+              </span>
+            </figcaption>
+          </div>
+        </figure>
+      ))}
+
+      <div class="testimonials__arrows" data-reveal style="--i:3">
+        <button class="circle-btn" type="button" data-prev aria-label="Previous testimonial">
+          <Icon name="arrowL" size={16} />
+        </button>
+        <button class="circle-btn" type="button" data-next aria-label="Next testimonial">
+          <Icon name="arrowR" size={16} />
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-testimonials]');
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    let index = 0;
+    const show = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => (s.hidden = n !== index));
+    };
+    root.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+  }
+</script>
+
+<style>
+  .testimonials__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    gap: clamp(48px, 7vw, 100px);
+  }
+  .testimonials__heading {
+    margin-top: 28px;
+  }
+  .testimonials__rule {
+    width: 120px;
+    margin-top: 36px;
+  }
+
+  .testimonials__slides {
+    position: relative;
+  }
+  .testimonial {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 60px);
+    align-items: center;
+    animation: slide-in var(--t-slow) var(--ease);
+  }
+  .testimonial[hidden] {
+    display: none;
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translate3d(16px, 0, 0); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .testimonial__media {
+    overflow: hidden;
+  }
+  .testimonial :global(.testimonial__img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    height: auto;
+    object-fit: cover;
+    object-position: center bottom;
+    filter: saturate(0.8);
+    transition: transform 1200ms var(--ease);
+  }
+  .testimonial__media:hover :global(.testimonial__img) {
+    transform: scale(1.04);
+  }
+
+  .testimonial__mark {
+    display: block;
+    height: 60px;
+    font-family: var(--serif);
+    font-size: 140px;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .testimonial__quote {
+    margin-top: 10px;
+    font-family: var(--serif);
+    font-size: clamp(22px, 2.1vw, 30px);
+    line-height: 1.4;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-on-light);
+  }
+  .testimonial figcaption {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 40px;
+  }
+  .testimonial figcaption > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .testimonial__rule {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .testimonial__name {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1.1;
+    font-weight: 500;
+  }
+  .testimonial__role {
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-on-light);
+  }
+
+  .testimonials__arrows {
+    display: flex;
+    gap: 10px;
+    margin-top: 40px;
+    justify-content: flex-end;
+  }
+  .testimonials :global(.circle-btn) {
+    color: var(--bronze);
+    border-color: rgb(167 123 53 / 0.4);
+  }
+  .testimonials :global(.circle-btn:hover) {
+    color: var(--night);
+  }
+
+  @media (max-width: 1100px) {
+    .testimonials__grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .testimonial {
+      grid-template-columns: 1fr;
+    }
+    .testimonials__arrows {
+      justify-content: flex-start;
+    }
+  }
+</style>
